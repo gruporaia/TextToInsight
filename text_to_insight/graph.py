@@ -66,6 +66,8 @@ class Graph:
         model_kwargs: dict | None = None,
         docs_dir=None,
         cache_dir=None,
+        usar_docker: bool = False,
+        docker_runtime: str | None = None,
     ):
         self._api_key = api_key
         self._model_name = model
@@ -87,6 +89,8 @@ class Graph:
         self.pruner_pool_k = pruner_pool_k
         self.pruner_reasoning_effort = pruner_reasoning_effort
         self.enrich_rag = enrich_rag
+        self.usar_docker = usar_docker
+        self.docker_runtime = docker_runtime
         # Engine SQLAlchemy injetada pelo chamador (dono do ciclo de vida da
         # conexao). Nunca entra no estado do grafo: e passada via partial
         # diretamente para os nos que precisam dela, então nunca e persistida
@@ -136,7 +140,7 @@ class Graph:
         construtor_grafo.add_node("agente_codigo", partial(nos_nodo_agente_codigo, llm=self.llm, use_cot=self.use_cot, engine=engine))
         construtor_grafo.add_node("sandbox", partial(nos_nodo_sandbox, engine=engine))
         construtor_grafo.add_node("salvar_csv", nos_nodo_salvar_csv)
-        construtor_grafo.add_node("gerador_grafico", partial(nos_nodo_gerador_grafico, llm=self.llm))
+        construtor_grafo.add_node("gerador_grafico", partial(nos_nodo_gerador_grafico, llm=self.llm, usar_docker = self.usar_docker, docker_runtime = self.docker_runtime))
         construtor_grafo.add_node("resposta", partial(nos_nodo_resposta, llm=self.llm))
 
         # 2. ARESTAS FIXAS
